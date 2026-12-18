@@ -1,0 +1,40 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Palace color tests</title>
+<link rel="stylesheet" href="../src/style.css">
+<main id="result">Running</main>
+<script>
+const expected = {
+  wood: 'rgb(0, 143, 90)', fire: 'rgb(230, 0, 18)',
+  earth: 'rgb(139, 94, 52)', metal: 'rgb(177, 132, 0)', water: 'rgb(22, 137, 199)'
+};
+const matchClasses = ['hour-stem-match', 'day-stem-match', 'hour-xun-stem-match',
+  'day-xun-stem-match', 'hour-stem-match day-stem-match'];
+const failures = [];
+let checks = 0;
+function verify(element, color, label) {
+  checks++;
+  const actual = getComputedStyle(element).color;
+  if (actual !== color) failures.push(`${label}: ${actual} != ${color}`);
+}
+for (const [element, color] of Object.entries(expected)) {
+  for (const match of matchClasses) {
+    const row = document.createElement('div');
+    row.className = 'layer heaven';
+    row.dataset.element = element;
+    const stem = document.createElement('span');
+    stem.className = `matched-stem ${match}`;
+    row.append(stem);
+    document.body.append(row);
+    verify(stem, color, `${element} stem ${match}`);
+
+    const companion = document.createElement('span');
+    companion.className = `tianqin-element tianqin-stem-companion matched-stem ${match}`;
+    companion.dataset.element = element;
+    row.append(companion);
+    verify(companion, color, `${element} companion ${match}`);
+  }
+}
+const result = document.querySelector('#result');
+result.textContent = failures.length ? `FAIL ${failures.join('; ')}` : `PASS ${checks} color checks`;
+</script>

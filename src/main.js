@@ -157,6 +157,8 @@ const TIME_ONLY_PATTERN_NAMES = new Set(['五不遇時', '截路空亡']);
 const STAR_HOME_POSITIONS = { 天蓬: 1, 天芮: 2, 天冲: 3, 天辅: 4, 天禽: 5, 天心: 6, 天柱: 7, 天任: 8, 天英: 9 };
 const DOOR_HOME_POSITIONS = { 休门: 1, 生门: 8, 伤门: 3, 杜门: 4, 景门: 9, 死门: 2, 惊门: 7, 开门: 6 };
 const STEM_TOMB_PALACES = { 乙: 6, 丙: 6, 丁: 8, 戊: 6, 己: 8, 庚: 8, 辛: 4, 壬: 4, 癸: 2 };
+const DOOR_TOMB_PALACES = { 休门: 4, 生门: 4, 死门: 4, 伤门: 2, 杜门: 2, 景门: 6, 惊门: 8, 开门: 8 };
+const DOOR_TOMB_BRANCHES = { 2: '未', 4: '辰', 6: '戌', 8: '丑' };
 const NINE_STARS = ['天蓬', '天芮', '天冲', '天辅', '天禽', '天心', '天柱', '天任', '天英'];
 const EIGHT_DOORS = ['休门', '生门', '伤门', '杜门', '景门', '死门', '惊门', '开门'];
 const MODE_HINTS = {
@@ -1933,6 +1935,10 @@ function getPalaceMarkers(chart) {
     const god = simplify(chart.八神?.[index]);
     const palaceNumber = Number(palace.number);
 
+    if (DOOR_TOMB_PALACES[door] === palaceNumber) {
+      addMarker(index, '門入墓', `${door}落${palace.direction}${palace.name}，入${DOOR_TOMB_BRANCHES[palaceNumber]}墓`, 'overcoming door-tomb');
+    }
+
     if (STEM_TOMB_PALACES[skyStem] === palaceNumber) {
       addMarker(index, `天盤${skyStem}入墓`, `天盤${skyStem}落${palace.direction}${palace.name}，為${skyStem}入墓`, 'overcoming');
     }
@@ -2392,7 +2398,8 @@ function renderPalaces(chart) {
       badge.className = `palace-marker ${marker.type}${marker.text.length > 5 ? ' long' : ''}`;
       badge.textContent = traditionalize(marker.text);
       badge.title = traditionalize(marker.title);
-      markers.append(badge);
+      if (marker.type.includes('door-tomb')) markers.prepend(badge);
+      else markers.append(badge);
     });
     cell.append(head, name);
     if (index === lifePalaceIndex) {
